@@ -2,170 +2,164 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080e1c">
-<title>MOUSE LAB — Mouse Performance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0221">
+<title>MOUSE LAB ARCADE — 像素街機滑鼠對戰</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E🖱%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
-:root{--bg:#080e1c;--panel:#101a2d;--panel2:#16233a;--line:#263752;--blue:#3b82f6;--cyan:#38bdf8;--text:#edf4ff;--muted:#8193ae;--green:#34d399;--red:#fb7185}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(ellipse at 50% -20%,#17366a 0%,transparent 55%),var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC",sans-serif;min-height:100vh}
-button{font:inherit;cursor:pointer}
-.app{width:min(1100px,94%);margin:auto;padding-bottom:45px}
-header{height:85px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #20304a}
-.logo{font-size:22px;font-weight:900;letter-spacing:2px}.logo span{color:var(--cyan)}
-.status{color:var(--green);font-size:12px;display:flex;align-items:center;gap:8px}
-.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
-.hero{text-align:center;padding:45px 10px 30px}
-.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:3px;margin-bottom:14px}
-.hero h1{font-size:clamp(32px,6vw,49px);font-weight:900;letter-spacing:-1.5px}.hero h1 span{color:var(--cyan)}
-.hero p{color:var(--muted);margin-top:12px;font-size:14px}
-nav{display:flex;gap:8px;padding:7px;background:#101a2d;border:1px solid var(--line);border-radius:14px;overflow-x:auto;margin-bottom:22px}
-.nav-btn{background:transparent;border:0;color:var(--muted);padding:13px 15px;border-radius:9px;white-space:nowrap;font-size:13px;font-weight:700;flex:1}
-.nav-btn.active{background:#1e3d70;color:#fff}
-.page{display:none}.page.active{display:block}
-.panel{background:linear-gradient(145deg,#142139,#0e192c);border:1px solid var(--line);border-radius:18px;padding:23px;margin-bottom:18px;box-shadow:0 15px 40px #0002}
-.panel-title{font-size:15px;font-weight:800;margin-bottom:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
-.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:18px 10px;text-align:center}
-.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:9px}
-.stat strong{font-size:clamp(23px,4vw,32px);font-weight:800;font-variant-numeric:tabular-nums}
-.blue{color:var(--cyan)}
-.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-bottom:18px}
-.option{padding:10px 19px;border-radius:9px;background:#1b2a43;color:#a9bad3;border:1px solid #31435f;font-size:13px;font-weight:700}
-.option.active{background:#1d4ed8;border-color:#60a5fa;color:white}
-.primary{background:linear-gradient(110deg,#2563eb,#0ea5e9);color:white;border:0;border-radius:10px;padding:14px 30px;font-weight:800;box-shadow:0 5px 22px #2563eb44}
-.secondary{background:#263750;color:white;border:1px solid #405471;border-radius:10px;padding:13px 25px;font-weight:700}
-.primary:hover,.secondary:hover,.option:hover{filter:brightness(1.2)}
-.click-area{width:100%;min-height:250px;border-radius:16px;border:2px dashed #3b5c8b;background:radial-gradient(circle at center,#183761 0%,#11213a 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;touch-action:manipulation;transition:background .15s;cursor:crosshair}
-.click-area:active{background:#244c7d}
-.click-area h2{font-size:29px;color:white;font-weight:900}.click-area p{color:#9cb1d0;margin-top:12px;font-size:13px}
-.click-icon{font-size:36px;margin-bottom:12px}
-.progress{height:7px;background:#293a53;border-radius:20px;margin-top:17px;overflow:hidden}
-.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .08s linear}
-.chart{height:145px;display:flex;align-items:end;gap:7px;border-bottom:1px solid var(--line);padding:10px 4px 0}
-.bar{flex:1;min-width:0;background:linear-gradient(180deg,var(--cyan),#2563eb);border-radius:5px 5px 0 0;min-height:3px;transition:height .2s}
-.chart-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:10px}
-.result{display:none;text-align:center;background:#112c3a;border:1px solid #21634e;border-radius:14px;padding:22px;margin-top:18px}
-.result h2{color:var(--green);font-size:18px}.result .big{font-size:44px;font-weight:900;margin:12px}
-.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 4px;border-bottom:1px solid var(--line);font-size:13px}
-.history-row:last-child{border:0}.history-row small{color:var(--muted)}
-.empty{color:var(--muted);text-align:center;padding:35px 5px;font-size:13px}
-.double-area{min-height:190px;border:2px dashed #3b5c8b;border-radius:14px;display:grid;place-items:center;text-align:center;cursor:pointer;background:#122440;user-select:none;touch-action:manipulation}
-.double-area h2{font-size:25px;color:var(--cyan)}.double-area p{color:var(--muted);font-size:13px;margin-top:12px}
-footer{text-align:center;color:#61738d;font-size:11px;line-height:2;margin-top:35px}
-@media(max-width:600px){header{height:70px}.hero{padding-top:35px}.panel{padding:15px}.stats{gap:7px}.stat{padding:15px 5px}.click-area{min-height:215px}nav{gap:3px}.nav-btn{padding:12px 10px}}
+:root{--bg:#0d0221;--p:#ff2e88;--c:#00f0ff;--y:#ffd400;--g:#39ff14;--l:#1c0c42}
+body{background:var(--bg) linear-gradient(#ffffff0a 2px,transparent 2px) 0 0/100% 24px;color:#fff;font:12px/1.9 "Press Start 2P","DotGothic16",monospace;min-height:100vh}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(0deg,#0005 0 1px,transparent 1px 3px)}
+main{max-width:760px;margin:auto;padding:12px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0}
+h1{font-size:18px;color:var(--c);text-shadow:3px 3px 0 var(--p);flex:1 1 100%}h1 b{color:var(--y)}
+#lv{color:var(--y)}#rk{font-size:10px;color:var(--c)}
+.xp{flex:1;min-width:100px;border:3px solid #fff;background:#000;height:14px}.xp i{display:block;height:100%;width:0;background:var(--g)}
+button{font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--y);outline-offset:2px}
+.chip,.btn,nav button{background:var(--l);border:4px solid #fff;box-shadow:4px 4px 0 #000;padding:8px 10px;font-size:11px}
+.chip:active,.btn:active,nav button:active{transform:translate(4px,4px);box-shadow:none}
+.btn{background:var(--g);color:#000;font-size:14px;padding:12px 26px;width:100%;margin-top:6px}
+.chip.on,nav button.on{background:var(--p);color:#000}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;min-height:44px}
+#ctl p{flex:1 1 100%;font-size:10px;color:var(--y)}
+input{font:inherit;font-size:16px;width:112px;padding:8px;background:#000;color:var(--y);border:4px solid #fff}
+.lanes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.lane{display:flex;gap:10px;align-items:center;border:4px solid #fff;background:var(--l);padding:8px}
+.sp{width:56px;height:56px;image-rendering:pixelated;flex:none}
+.li{flex:1;min-width:0;font-size:10px}.li b{color:var(--y);font-size:16px}
+.bar{height:12px;border:3px solid #fff;background:#000;margin:4px 0}
+.bar i{display:block;height:100%;width:0;background:var(--c)}.bar i.o{background:var(--p)}
+#pad{margin:14px 0;min-height:230px;border:6px solid var(--c);box-shadow:6px 6px 0 #000;background:repeating-conic-gradient(#150a33 0 25%,#1f1048 0 50%) 0 0/32px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;cursor:crosshair;position:relative;overflow:hidden;padding:10px}
+#pad.live{border-color:var(--p)}
+#pad h2{font-size:24px;color:var(--y);text-shadow:3px 3px 0 #000}#pad p{font-size:10px;margin-top:12px;color:#bbb}
+.f{position:absolute;color:var(--g);font-size:14px;pointer-events:none;animation:up .5s steps(5) forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.hud{display:flex;justify-content:space-between;font-size:11px}.hud b{color:var(--y);font-size:18px}
+#md{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:30}#md.on{display:grid}
+.box{background:var(--l);border:6px solid var(--y);box-shadow:8px 8px 0 #000;padding:22px;text-align:center;width:min(380px,92%)}
+button:disabled{opacity:.5;cursor:not-allowed}.box h2{font-size:22px;margin-bottom:12px}.box p{line-height:2.2}.box b{color:var(--y)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0 16px}
+.st{border:4px solid #fff;padding:8px;text-align:center;background:var(--l);font-size:10px}.st b{color:var(--y);font-size:13px}
+.a{opacity:.3}.a.got{opacity:1;border-color:var(--g)}
+h3{color:var(--c);font-size:12px;margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:6px;border-bottom:2px dashed #fff3;padding:6px 0;font-size:10px}.row b{color:var(--y)}
+footer{text-align:center;color:#8878b0;font-size:9px;margin:26px 0 10px;line-height:2.2}
+@media(max-width:560px){h1{font-size:14px}.sp{width:36px;height:36px}.lane{gap:6px;padding:6px}.li b{font-size:14px}#pad{min-height:190px;margin:10px 0}#pad h2{font-size:18px}nav button{padding:8px 2px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.f{animation:none;display:none}}
 </style>
 </head>
 <body>
-<div class="app">
-<header><div class="logo">MOUSE<span>LAB</span></div><div class="status"><span class="dot"></span>SYSTEM ONLINE</div></header>
-<section class="hero"><div class="eyebrow">MOUSE PERFORMANCE LABORATORY</div><h1>TEST YOUR <span>SPEED.</span></h1><p>測量你的滑鼠效能，突破自己的點擊極限。</p></section>
-<nav>
-<button class="nav-btn active" data-page="cps">CPS 測試</button>
-<button class="nav-btn" data-page="button">左右鍵測試</button>
-<button class="nav-btn" data-page="double">雙擊測試</button>
-<button class="nav-btn" data-page="history">測試紀錄</button>
-</nav>
-
-<section class="page active" id="cps">
-<div class="stats">
-<div class="stat"><small>AVERAGE CPS</small><strong class="blue" id="cpsValue">0.00</strong></div>
-<div class="stat"><small>TOTAL CLICKS</small><strong id="cpsCount">0</strong></div>
-<div class="stat"><small>TIME LEFT</small><strong id="cpsTimer">10.0</strong></div>
+<div class="crt"></div>
+<main>
+<header>
+<h1>MOUSE<b>LAB</b> ARCADE</h1>
+<div id="lv">LV1</div><div class="xp" title="XP"><i id="xb"></i></div><div id="rk"></div><button class="chip" id="snd" aria-label="音效">♪</button>
+</header>
+<nav><button data-m="solo" class="on">SOLO</button><button data-m="bot">VS 機器人</button><button data-m="net">VS 真人</button><button data-m="rec">紀錄</button></nav>
+<section id="ctl"></section>
+<section id="arena">
+<div class="lanes">
+<div class="lane"><canvas id="cme" class="sp"></canvas><div class="li"><small>YOU</small><div class="bar"><i id="bme"></i></div><b id="nme">0</b></div></div>
+<div class="lane" id="lopp"><canvas id="copp" class="sp"></canvas><div class="li"><small id="oname">BOT</small><div class="bar"><i id="bopp" class="o"></i></div><b id="nopp">0</b></div></div>
 </div>
-<div class="panel">
-<div class="panel-title">01 / TEST CONFIGURATION</div>
-<div class="controls" id="timeOptions">
-<button class="option" data-time="5">5 SEC</button><button class="option active" data-time="10">10 SEC</button><button class="option" data-time="15">15 SEC</button><button class="option" data-time="30">30 SEC</button><button class="option" data-time="60">60 SEC</button>
-</div>
-<div class="click-area" id="cpsArea"><div class="click-icon">🖱️</div><h2 id="cpsTitle">READY TO TEST?</h2><p id="cpsHint">按下開始測試，接著快速點擊此區域</p></div>
-<div class="progress"><div id="cpsProgress"></div></div>
-<div class="controls" style="margin-top:20px;margin-bottom:0"><button class="primary" id="cpsStart">START TEST</button><button class="secondary" id="cpsReset">RESET</button></div>
-</div>
-<div class="panel"><div class="panel-title">02 / LIVE CLICK ANALYSIS</div><div class="chart" id="cpsChart"></div><div class="chart-label"><span>START</span><span>CLICK RATE / SEC</span><span>END</span></div></div>
-<div class="result" id="cpsResult"><h2>TEST COMPLETED</h2><div class="big" id="cpsFinal">0.00</div><p>AVERAGE CLICKS PER SECOND</p><p id="cpsFinalCount" style="margin-top:10px"></p><p id="cpsBest" style="margin-top:10px;color:var(--cyan)"></p></div>
+<div id="pad" role="button" aria-label="點擊區"><h2 id="pt">READY?</h2><p id="ph"></p></div>
+<div class="hud"><span>TIME <b id="tm">10.0</b></span><span>CPS <b id="cps">0.00</b></span></div>
+<button class="btn" id="go">START</button>
 </section>
-
-<section class="page" id="button">
-<div class="stats">
-<div class="stat"><small>LEFT CLICKS</small><strong class="blue" id="leftCount">0</strong></div>
-<div class="stat"><small>RIGHT CLICKS</small><strong id="rightCount">0</strong></div>
-<div class="stat"><small>TIME LEFT</small><strong id="buttonTimer">10.0</strong></div>
-</div>
-<div class="panel">
-<div class="panel-title">03 / MOUSE BUTTON TEST</div>
-<p style="color:var(--muted);font-size:13px;margin-bottom:17px">測試左右鍵的點擊次數，分開統計。</p>
-<div class="controls"><button class="option active" id="buttonTime">10 SEC</button><button class="option" id="buttonTimeReset">RESET</button></div>
-<div class="click-area" id="buttonArea"><h2 id="buttonTitle">READY?</h2><p id="buttonHint">先按下開始測試</p><p style="margin-top:20px">左鍵：LEFT / 右鍵：RIGHT</p></div>
-<div class="progress"><div id="buttonProgress"></div></div>
-<div class="controls" style="margin-top:20px;margin-bottom:0"><button class="primary" id="buttonStart">START TEST</button></div>
-</div>
-<div class="result" id="buttonResult"><h2>BUTTON TEST COMPLETED</h2><div class="big" id="buttonFinal">0</div><p id="buttonSummary"></p></div>
-</section>
-
-<section class="page" id="double">
-<div class="stats">
-<div class="stat"><small>ATTEMPTS</small><strong class="blue" id="doubleAttempts">0 / 10</strong></div>
-<div class="stat"><small>VALID PAIRS</small><strong id="doubleValid">0</strong></div>
-<div class="stat"><small>SUCCESS RATE</small><strong id="doubleRate">0%</strong></div>
-</div>
-<div class="panel">
-<div class="panel-title">04 / DOUBLE CLICK DETECTION</div>
-<p style="color:var(--muted);font-size:13px;margin-bottom:20px">每組快速連續點擊兩下，共測試十組。兩次點擊間隔不超過 300 毫秒即算成功。</p>
-<div class="double-area" id="doubleArea"><div><h2 id="doubleTitle">DOUBLE CLICK!</h2><p id="doubleHint">點擊這裡開始第一組測試</p></div></div>
-<div class="controls" style="margin-top:20px"><button class="secondary" id="doubleReset">RESET TEST</button></div>
-</div>
-<div class="result" id="doubleResult"><h2>DOUBLE CLICK TEST COMPLETE</h2><div class="big" id="doubleFinal">0%</div><p id="doubleSummary"></p></div>
-</section>
-
-<section class="page" id="history">
-<div class="stats">
-<div class="stat"><small>TOTAL TESTS</small><strong class="blue" id="totalTests">0</strong></div>
-<div class="stat"><small>BEST CPS</small><strong id="bestCps">0.00</strong></div>
-<div class="stat"><small>AVERAGE CPS</small><strong id="averageCps">0.00</strong></div>
-</div>
-<div class="panel"><div class="panel-title">05 / PERSONAL RECORDS</div><div id="historyList"></div><div class="controls" style="margin-top:20px;margin-bottom:0"><button class="secondary" id="clearHistory">CLEAR HISTORY</button></div></div>
-</section>
-<footer>MOUSE LAB © 2026<br>BUILT WITH HTML / CSS / JAVASCRIPT<br>YOUR PERFORMANCE. YOUR RECORD.</footer>
-</div>
-
+<section id="recp" style="display:none"></section>
+<footer>MOUSE LAB ARCADE V3.0<br>真人對戰為 P2P 連線，無需伺服器<br>紀錄存在本機瀏覽器</footer>
+</main>
+<div id="md"><div class="box"><h2 id="mr"></h2><p id="mt"></p><button class="btn" id="mx">OK</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const STORAGE_KEY = "mouselab_records_v2";
-function getRecords(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
-function saveRecord(type,score,detail=""){const records=getRecords();records.unshift({type,score:Number(score.toFixed(2)),detail,date:new Date().toLocaleString("zh-TW")});localStorage.setItem(STORAGE_KEY,JSON.stringify(records.slice(0,10)));renderHistory()}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const PAL={g:'#39ff14',k:'#111',w:'#fff',c:'#00f0ff',r:'#ff2e88',y:'#ffd400',p:'#ff8ad8'};
+const PL=['pp....pp','pppwwppp','.wwwwww.','wwkwwkww','wwwwwwww','wwwppwww','.wwwwww.','..w..w..'];
+const SL=['........','..gggg..','.gggggg.','gwkggkwg','gggggggg','gggkkggg','.gggggg.','gg.gg.gg'];
+const RB=['...yy...','...kk...','.cccccc.','cckrrkcc','cccccccc','.kkkkkk.','.cc..cc.','.kk..kk.'];
+const BS=['r......r','rr....rr','.rrrrrr.','rwkrrkwr','rrrrrrrr','rkwkwkwr','.rrrrrr.','..rr.rr.'];
+const BOTS=[{n:'SLIME',c:4.5,s:SL},{n:'ROBOT',c:7,s:RB},{n:'BOSS',c:10.5,s:BS}];
+const RANKS=[[0,'新手史萊姆'],[4,'老鼠學徒'],[6,'街機玩家'],[8,'神速手'],[10,'閃電俠'],[12,'傳說之手']];
+const ACH={first:['初次登場','完成 1 場'],c8:['神速手','CPS 達 8'],c12:['傳說','CPS 達 12'],t10:['老玩家','累積 10 場'],boss:['屠龍者','擊敗 BOSS'],pvp:['真人對決','贏得真人對戰']};
+function spr(cv,rows,sw){cv.width=8;cv.height=8;const x=cv.getContext('2d');x.clearRect(0,0,8,8);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=PAL[(sw&&sw[ch])||ch];if(c){x.fillStyle=c;x.fillRect(i,j,1,1)}}))}
+let P=Object.assign({xp:0,rec:[],best:{},ach:{},w:0,l:0},ls.get('mlab3',{}));
+let S={mode:'solo',dur:10,bi:0,run:0,cd:0,nst:''},peer,conn,ac,mute=ls.get('mlab_mute',false);
+const lv=()=>Math.floor(Math.sqrt(P.xp/40))+1;
+const rank=()=>{const b=Math.max(0,...Object.values(P.best));return RANKS.filter(r=>b>=r[0]).pop()[1]};
+function hud(){const L=lv(),a=40*(L-1)**2,b=40*L*L;$('#lv').textContent='LV'+L;$('#xb').style.width=(P.xp-a)/(b-a)*100+'%';$('#rk').textContent=rank();$('#snd').textContent=mute?'✕':'♪'}
+function beep(f=520,d=.04){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+$('#snd').onclick=()=>{mute=!mute;ls.set('mlab_mute',mute);hud()};
 
-document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));btn.classList.add("active");$(btn.dataset.page).classList.add("active");if(btn.dataset.page==="history")renderHistory()}));
+function ctl(){let h='';
+if(S.mode=='solo')h=[5,10,30,60].map(d=>`<button class="chip ${S.dur==d?'on':''}" data-d="${d}">${d} 秒</button>`).join('');
+if(S.mode=='bot')h=BOTS.map((b,i)=>`<button class="chip ${S.bi==i?'on':''}" data-b="${i}">${b.n}<br><small>${b.c} CPS</small></button>`).join('');
+if(S.mode=='net')h=`<button class="chip" id="host">建立房間</button><input id="code" maxlength="4" inputmode="numeric" placeholder="房號" aria-label="房號"><button class="chip" id="join">加入</button><p id="nst">${S.nst||'建立房間後，把 4 位數房號傳給朋友；或輸入朋友的房號加入。'}</p>`;
+$('#ctl').innerHTML=h}
+function setNst(t){S.nst=t;const e=$('#nst');if(e)e.textContent=t}
+$('#ctl').onclick=e=>{const b=e.target.closest('button');if(!b||S.run||S.cd)return;
+if(b.dataset.d)S.dur=+b.dataset.d;else if(b.dataset.b)S.bi=+b.dataset.b;
+else if(b.id=='host'){net('h',Math.floor(1000+Math.random()*9000));return}
+else if(b.id=='join'){const c=$('#code').value.trim();c.length==4?net('g',c):setNst('請輸入 4 位數房號');return}
+ctl();reset()};
 
-let cpsDuration=10,cpsClicks=0,cpsRunning=false,cpsReady=false,cpsStartTime=0,cpsFrame=null,cpsBuckets=[],cpsLastBucket=0;
-function renderChart(data){const chart=$("cpsChart");chart.innerHTML="";const max=Math.max(1,...data);for(let i=0;i<cpsDuration;i++){const bar=document.createElement("div");bar.className="bar";const value=data[i]||0;bar.style.height=(value/max*100)+"%";bar.title=`${i+1} 秒：${value} 次`;chart.appendChild(bar)}}
-function resetCPS(){cancelAnimationFrame(cpsFrame);cpsRunning=false;cpsReady=false;cpsClicks=0;cpsBuckets=Array(cpsDuration).fill(0);cpsLastBucket=0;$("cpsValue").textContent="0.00";$("cpsCount").textContent="0";$("cpsTimer").textContent=cpsDuration.toFixed(1);$("cpsProgress").style.width="0%";$("cpsTitle").textContent="READY TO TEST?";$("cpsHint").textContent="按下開始測試，接著快速點擊此區域";$("cpsStart").textContent="START TEST";$("cpsResult").style.display="none";renderChart([])}
-$("timeOptions").addEventListener("click",e=>{const btn=e.target.closest("[data-time]");if(!btn||cpsRunning)return;cpsDuration=Number(btn.dataset.time);document.querySelectorAll("#timeOptions .option").forEach(b=>b.classList.remove("active"));btn.classList.add("active");resetCPS()});
-function startCPS(){resetCPS();cpsReady=true;$("cpsTitle").textContent="GET READY!";$("cpsHint").textContent="點擊測試區域開始計時"}
-$("cpsStart").addEventListener("click",()=>{if(!cpsReady&&!cpsRunning)startCPS()});
-$("cpsReset").addEventListener("click",resetCPS);
-$("cpsArea").addEventListener("pointerdown",e=>{if(e.button!==0||!cpsReady&&!cpsRunning)return;e.preventDefault();if(!cpsRunning){cpsRunning=true;cpsReady=false;cpsStartTime=performance.now();$("cpsTitle").textContent="CLICK!";$("cpsHint").textContent="保持快速點擊！";cpsFrame=requestAnimationFrame(updateCPS)}if(cpsRunning){const elapsed=(performance.now()-cpsStartTime)/1000;const index=Math.min(cpsDuration-1,Math.floor(elapsed));cpsBuckets[index]=(cpsBuckets[index]||0)+1;cpsClicks++;$("cpsCount").textContent=cpsClicks}});
-function updateCPS(){if(!cpsRunning)return;const elapsed=(performance.now()-cpsStartTime)/1000;const remaining=Math.max(0,cpsDuration-elapsed);$("cpsValue").textContent=(cpsClicks/Math.max(elapsed,.001)).toFixed(2);$("cpsTimer").textContent=remaining.toFixed(1);$("cpsProgress").style.width=Math.min(100,elapsed/cpsDuration*100)+"%";if(elapsed<cpsDuration)cpsFrame=requestAnimationFrame(updateCPS);else finishCPS()}
-function finishCPS(){cpsRunning=false;cancelAnimationFrame(cpsFrame);const score=cpsClicks/cpsDuration;$("cpsValue").textContent=score.toFixed(2);$("cpsTimer").textContent="0.0";$("cpsProgress").style.width="100%";$("cpsTitle").textContent="COMPLETED!";$("cpsHint").textContent="測試結束！查看你的成績。";$("cpsFinal").textContent=score.toFixed(2);$("cpsFinalCount").textContent="TOTAL CLICKS: "+cpsClicks;const key="mouselab_best_"+cpsDuration;const previous=Number(localStorage.getItem(key)||0);const isNew=score>previous;if(isNew)localStorage.setItem(key,score);$("cpsBest").textContent=(isNew?"🏆 NEW RECORD! ":"PERSONAL BEST: ")+Math.max(score,previous).toFixed(2)+" CPS";$("cpsResult").style.display="block";renderChart(cpsBuckets);saveRecord("CPS "+cpsDuration+"S",score,cpsClicks+" clicks")}
+function mode(m){if(S.run||S.cd)return;S.mode=m;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));const r=m=='rec';$('#arena').style.display=r?'none':'block';$('#ctl').style.display=r?'none':'flex';$('#recp').style.display=r?'block':'none';if(m!='solo')S.dur=10;ctl();reset();if(r)recs()}
+$$('nav button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+function reset(){cancelAnimationFrame(S.raf);S.n=S.opp=0;S.run=S.cd=0;$('#pad').classList.remove('live');$('#pt').textContent='READY?';
+$('#ph').textContent=S.mode=='net'?'房主按 START，雙方同時開始':'按 START，倒數後狂點這裡！';
+$('#lopp').style.display=S.mode=='solo'?'none':'flex';
+const o=S.mode=='bot'?BOTS[S.bi]:null;spr($('#copp'),o?o.s:PL,o?null:{w:'y'});$('#oname').textContent=o?o.n:'FRIEND';paint(0)}
+function paint(e){const el=Math.min(e,S.dur),m=S.dur*9;$('#tm').textContent=(S.dur-el).toFixed(1);$('#cps').textContent=(S.n/Math.max(el,.5)).toFixed(2);
+$('#nme').textContent=S.n;$('#nopp').textContent=S.opp;$('#bme').style.width=Math.min(100,S.n/m*100)+'%';$('#bopp').style.width=Math.min(100,S.opp/m*100)+'%'}
 
-let buttonRunning=false,buttonReady=false,buttonStartTime=0,leftClicks=0,rightClicks=0,buttonFrame=null;const buttonDuration=10;
-function resetButtons(){cancelAnimationFrame(buttonFrame);buttonRunning=false;buttonReady=false;leftClicks=0;rightClicks=0;$("leftCount").textContent="0";$("rightCount").textContent="0";$("buttonTimer").textContent="10.0";$("buttonProgress").style.width="0%";$("buttonTitle").textContent="READY?";$("buttonHint").textContent="先按下開始測試";$("buttonResult").style.display="none"}
-$("buttonStart").addEventListener("click",()=>{resetButtons();buttonReady=true;$("buttonTitle").textContent="CLICK BOTH BUTTONS!";$("buttonHint").textContent="左右鍵都可以開始計時"});
-$("buttonTimeReset").addEventListener("click",resetButtons);
-$("buttonArea").addEventListener("pointerdown",e=>{if(!buttonReady&&!buttonRunning)return;if(e.button!==0&&e.button!==2)return;e.preventDefault();if(!buttonRunning){buttonRunning=true;buttonReady=false;buttonStartTime=performance.now();buttonFrame=requestAnimationFrame(updateButtons)}if(e.button===0)leftClicks++;if(e.button===2)rightClicks++;$("leftCount").textContent=leftClicks;$("rightCount").textContent=rightClicks});
-$("buttonArea").addEventListener("contextmenu",e=>e.preventDefault());
-function updateButtons(){if(!buttonRunning)return;const elapsed=(performance.now()-buttonStartTime)/1000;const remaining=Math.max(0,buttonDuration-elapsed);$("buttonTimer").textContent=remaining.toFixed(1);$("buttonProgress").style.width=Math.min(100,elapsed/buttonDuration*100)+"%";if(elapsed>=buttonDuration){buttonRunning=false;const total=leftClicks+rightClicks;$("buttonFinal").textContent=total;$("buttonSummary").textContent=`LEFT: ${leftClicks} | RIGHT: ${rightClicks}`;$("buttonResult").style.display="block";saveRecord("LEFT / RIGHT",total/buttonDuration,`${leftClicks} left / ${rightClicks} right`);return}buttonFrame=requestAnimationFrame(updateButtons)}
+function begin(){if(S.run||S.cd)return;S.n=S.opp=0;S.oppDone=S.fin=S.shown=0;S.cd=1;paint(0);let c=3;
+const tick=()=>{if(c>0){$('#pt').textContent=c;$('#ph').textContent='';beep(300+c*100,.1);c--;setTimeout(tick,800)}else{S.cd=0;S.run=1;S.acc=0;S.ls=0;S.t0=S.l=performance.now();$('#pt').textContent='CLICK!!';$('#pad').classList.add('live');S.raf=requestAnimationFrame(loop)}};tick()}
+function loop(t){if(!S.run)return;const e=Math.max(0,(t-S.t0)/1000),dt=Math.max(0,(t-S.l)/1000);S.l=t;
+if(S.mode=='bot'){S.acc+=BOTS[S.bi].c*dt*(.5+Math.random());S.opp+=S.acc|0;S.acc%=1}
+if(S.mode=='net'&&conn&&conn.open&&t-S.ls>100){S.ls=t;conn.send({t:'n',n:S.n})}
+paint(e);if(e>=S.dur)return finish();S.raf=requestAnimationFrame(loop)}
+function finish(){S.run=0;S.fin=1;paint(S.dur);$('#pad').classList.remove('live');
+if(S.mode=='net'){try{conn&&conn.send({t:'done',n:S.n})}catch{}if(!S.oppDone){$('#pt').textContent='WAIT...';setTimeout(result,2500);return}}
+result()}
+$('#go').onclick=()=>{if(S.mode=='net'){if(!conn||!conn.open)return setNst('尚未連線，請先建立或加入房間');if(!S.host)return setNst('請等房主按 START');conn.send({t:'go'})}begin()};
+$('#pad').addEventListener('pointerdown',e=>{if(!S.run||e.button||performance.now()-S.t0>S.dur*1000)return;e.preventDefault();S.n++;beep(400+S.n%16*30);
+const f=document.createElement('span'),r=e.currentTarget.getBoundingClientRect();f.className='f';f.textContent='+1';f.style.left=e.clientX-r.left-8+'px';f.style.top=e.clientY-r.top-8+'px';e.currentTarget.append(f);setTimeout(()=>f.remove(),500)});
+$('#pad').oncontextmenu=e=>e.preventDefault();
 
-let doubleAttempts=0,doubleValid=0,firstClickTime=null,doubleFinished=false;
-function resetDouble(){doubleAttempts=0;doubleValid=0;firstClickTime=null;doubleFinished=false;$("doubleAttempts").textContent="0 / 10";$("doubleValid").textContent="0";$("doubleRate").textContent="0%";$("doubleTitle").textContent="DOUBLE CLICK!";$("doubleHint").textContent="點擊這裡開始第一組測試";$("doubleResult").style.display="none"}
-$("doubleReset").addEventListener("click",resetDouble);
-$("doubleArea").addEventListener("pointerdown",e=>{if(e.button!==0||doubleFinished)return;e.preventDefault();const now=performance.now();if(firstClickTime===null){firstClickTime=now;$("doubleHint").textContent="再點擊一次！";return}const interval=now-firstClickTime;doubleAttempts++;if(interval<=300)doubleValid++;firstClickTime=null;const rate=doubleValid/doubleAttempts*100;$("doubleAttempts").textContent=doubleAttempts+" / 10";$("doubleValid").textContent=doubleValid;$("doubleRate").textContent=rate.toFixed(0)+"%";if(doubleAttempts>=10)finishDouble();else $("doubleHint").textContent="完成 "+doubleAttempts+" 組，繼續下一組！"});
-function finishDouble(){doubleFinished=true;const rate=doubleValid/10*100;$("doubleTitle").textContent="TEST COMPLETED!";$("doubleHint").textContent="十組測試已完成";$("doubleFinal").textContent=rate.toFixed(0)+"%";$("doubleSummary").textContent=`成功辨識 ${doubleValid} / 10 組`;$("doubleResult").style.display="block";saveRecord("DOUBLE CLICK",rate,doubleValid+" / 10 pairs")}
+function result(){if(S.shown)return;S.shown=1;const cps=S.n/S.dur,vs=S.mode!='solo',r=!vs?'':S.n>S.opp?'WIN':S.n<S.opp?'LOSE':'DRAW',o=lv(),gain=S.n+(r=='WIN'?50:0);
+P.xp+=gain;if(r=='WIN')P.w++;if(r=='LOSE')P.l++;const nb=cps>(P.best[S.dur]||0);if(nb)P.best[S.dur]=cps;
+P.rec.unshift({m:S.mode=='solo'?'SOLO '+S.dur+'S':S.mode=='bot'?'BOT '+BOTS[S.bi].n:'ONLINE',r,c:cps,d:new Date().toLocaleDateString('zh-TW')});P.rec=P.rec.slice(0,30);
+const got=[],un=k=>{if(!P.ach[k]){P.ach[k]=1;got.push(ACH[k][0])}};
+un('first');if(cps>=8)un('c8');if(cps>=12)un('c12');if(P.rec.length>=10)un('t10');if(r=='WIN'&&S.mode=='bot'&&S.bi==2)un('boss');if(r=='WIN'&&S.mode=='net')un('pvp');
+ls.set('mlab3',P);hud();
+$('#mr').textContent=r?'YOU '+r+'!':'FINISH!';$('#mr').style.color=r=='LOSE'?'var(--p)':'var(--g)';
+$('#mt').innerHTML=`你 ${S.n} 下 · <b>${cps.toFixed(2)}</b> CPS`+(vs?`<br>對手 ${S.opp} 下 · ${(S.opp/S.dur).toFixed(2)} CPS`:'')+`<br>+${gain} XP`+(nb?'<br>★ 新紀錄！':'')+(lv()>o?'<br>⬆ LEVEL UP! LV'+lv():'')+got.map(g=>'<br>★ 成就：'+g).join('');
+$('#md').classList.add('on');beep(r=='LOSE'?180:880,.3);let c=5;const x=$('#mx');x.disabled=true;clearInterval(S.mi);const tk=()=>{if(c>0){x.textContent='OK ('+c+')';c--}else{clearInterval(S.mi);x.disabled=false;x.textContent='OK'}};tk();S.mi=setInterval(tk,1000)}
+$('#mx').onclick=()=>{$('#md').classList.remove('on');reset()};
 
-function renderHistory(){const records=getRecords();const cpsRecords=records.filter(r=>r.type.startsWith("CPS "));$("totalTests").textContent=records.length;const best=cpsRecords.length?Math.max(...cpsRecords.map(r=>r.score)):0;const average=cpsRecords.length?cpsRecords.reduce((sum,r)=>sum+r.score,0)/cpsRecords.length:0;$("bestCps").textContent=best.toFixed(2);$("averageCps").textContent=average.toFixed(2);const list=$("historyList");list.innerHTML="";if(records.length===0){list.innerHTML='<div class="empty">目前還沒有測試紀錄。<br>完成第一次挑戰吧！</div>';return}records.forEach(record=>{const row=document.createElement("div");row.className="history-row";const info=document.createElement("div");const name=document.createElement("strong");const date=document.createElement("small");name.textContent=record.type;date.textContent=record.date;info.append(name,document.createElement("br"),date);const score=document.createElement("strong");score.className="blue";score.textContent=record.score.toFixed(2);const detail=document.createElement("small");detail.textContent=" "+(record.detail||"");row.append(info,score,detail);list.appendChild(row)})}
-$("clearHistory").addEventListener("click",()=>{if(!confirm("確定清除所有測試紀錄？"))return;localStorage.removeItem(STORAGE_KEY);renderHistory()});
-renderHistory();resetCPS();resetButtons();resetDouble();
+function recs(){$('#recp').innerHTML=`<div class="g"><div class="st">等級<br><b>LV${lv()}</b></div><div class="st">段位<br><b>${rank()}</b></div><div class="st">勝 / 敗<br><b>${P.w} / ${P.l}</b></div></div>
+<h3>最佳 CPS</h3><div class="g">${[5,10,30,60].map(d=>`<div class="st">${d} 秒<br><b>${(P.best[d]||0).toFixed(2)}</b></div>`).join('')}</div>
+<h3>成就</h3><div class="g">${Object.entries(ACH).map(([k,v])=>`<div class="st a ${P.ach[k]?'got':''}">${v[0]}<br><small>${v[1]}</small></div>`).join('')}</div>
+<h3>最近紀錄</h3>${P.rec.slice(0,10).map(r=>`<div class="row"><span>${r.m} ${r.r}</span><b>${r.c.toFixed(2)}</b><small>${r.d}</small></div>`).join('')||'<p style="font-size:10px">還沒有紀錄，先去打一場吧！</p>'}
+<button class="btn" id="clr" style="background:var(--p)">清除全部紀錄</button>`}
+$('#recp').onclick=e=>{if(e.target.id=='clr'&&confirm('確定清除所有紀錄？')){P={xp:0,rec:[],best:{},ach:{},w:0,l:0};ls.set('mlab3',P);hud();recs()}};
+
+function net(role,code){if(typeof Peer=='undefined')return setNst('連線元件載入失敗，請檢查網路');
+if(peer)peer.destroy();conn=null;S.host=role=='h';setNst('連線中…');
+peer=new Peer(S.host?'mlab-'+code:undefined);
+peer.on('open',()=>{if(S.host)setNst('房號 '+code+'，等待朋友加入…');else{conn=peer.connect('mlab-'+code,{reliable:true});link()}});
+peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;link()});
+peer.on('error',e=>setNst(e.type=='unavailable-id'?'房號重複，請再按一次建立':e.type=='peer-unavailable'?'找不到這個房間':'連線失敗：'+e.type))}
+function link(){conn.on('open',()=>setNst(S.host?'朋友已加入！按 START 開戰':'已連線！等房主按 START'));
+conn.on('data',d=>{if(d.t=='go'&&!S.host){$('#md').classList.remove('on');if(S.mode!='net')mode('net');begin()}if(d.t=='n')S.opp=d.n;if(d.t=='done'){S.opp=d.n;S.oppDone=1;if(S.fin)result()}});
+conn.on('close',()=>{conn=null;setNst('對方已離線')})}
+
+spr($('#cme'),PL);hud();mode('solo');
 </script>
 </body>
 </html>
