@@ -8,11 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E🖱%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DotGothic16&display=swap" rel="stylesheet">
+<script>
+window.onerror=function(m,u,l,c){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#b00020;color:#fff;font:12px/1.5 sans-serif;padding:8px;word-break:break-all';d.textContent='程式錯誤：'+m+'（第 '+(l||'?')+' 行）'+navigator.userAgent;(document.body||document.documentElement).appendChild(d)};
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0d0221;--p:#ff2e88;--c:#00f0ff;--y:#ffd400;--g:#39ff14;--l:#1c0c42}
 body{background:var(--bg) linear-gradient(#ffffff0a 2px,transparent 2px) 0 0/100% 24px;color:#fff;font:12px/1.9 "Press Start 2P","DotGothic16",monospace;min-height:100vh}
-.crt{position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(0deg,#0005 0 1px,transparent 1px 3px)}
+.crt{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(0deg,#0005 0 1px,transparent 1px 3px)}
 main{max-width:760px;margin:auto;padding:12px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0}
 h1{font-size:18px;color:var(--c);text-shadow:3px 3px 0 var(--p);flex:1 1 100%}h1 b{color:var(--y)}
@@ -40,8 +43,8 @@ input{font:inherit;font-size:16px;width:112px;padding:8px;background:#000;color:
 .f{position:absolute;color:var(--g);font-size:14px;pointer-events:none;animation:up .5s steps(5) forwards}
 @keyframes up{to{transform:translateY(-50px);opacity:0}}
 .hud{display:flex;justify-content:space-between;font-size:11px}.hud b{color:var(--y);font-size:18px}
-#md{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:30}#md.on{display:grid}
-.box{background:var(--l);border:6px solid var(--y);box-shadow:8px 8px 0 #000;padding:22px;text-align:center;width:min(380px,92%)}
+#md{position:fixed;top:0;left:0;right:0;bottom:0;background:#000c;display:none;place-items:center;z-index:30}#md.on{display:grid}
+.box{background:var(--l);border:6px solid var(--y);box-shadow:8px 8px 0 #000;padding:22px;text-align:center;width:92%;max-width:380px}
 button:disabled{opacity:.5;cursor:not-allowed}.box h2{font-size:22px;margin-bottom:12px}.box p{line-height:2.2}.box b{color:var(--y)}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0 16px}
 .st{border:4px solid #fff;padding:8px;text-align:center;background:var(--l);font-size:10px}.st b{color:var(--y);font-size:13px}
@@ -79,7 +82,7 @@ footer{text-align:center;color:#8878b0;font-size:9px;margin:26px 0 10px;line-hei
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ls={get(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_e){}}};
 const PAL={g:'#39ff14',k:'#111',w:'#fff',c:'#00f0ff',r:'#ff2e88',y:'#ffd400',p:'#ff8ad8',u:'#9b5de5'};
 const PL=['pp....pp','pppwwppp','.wwwwww.','wwkwwkww','wwwwwwww','wwwppwww','.wwwwww.','..w..w..'];
 const SL=['........','..gggg..','.gggggg.','gwkggkwg','gggggggg','gggkkggg','.gggggg.','gg.gg.gg'];
@@ -102,8 +105,8 @@ const cd=()=>S.cur||S.dev||curDev();
 let S={mode:'solo',dur:10,bi:0,run:0,cd:0,nst:''},peer,conn,ac,mute=ls.get('mlab_mute',false);
 const lv=()=>Math.floor(Math.sqrt(P.xp/40))+1,ltitle=()=>LT.filter(x=>lv()>=x[0]).pop()[1];
 const rank=()=>{const b=Math.max(0,...Object.entries(P.best).map(([k,v])=>k.startsWith('touch')?v*K0:v));return RANKS.filter(r=>b>=r[0]).pop()[1]};
-function hud(){const L=lv(),a=40*(L-1)**2,b=40*L*L;$('#lv').textContent='LV'+L+' '+ltitle();$('#xb').style.width=(P.xp-a)/(b-a)*100+'%';$('#rk').textContent=rank();$('#snd').textContent=mute?'✕':'♪'}
-function beep(f=520,d=.04){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+function hud(){const L=lv(),a=40*(L-1)*(L-1),b=40*L*L;$('#lv').textContent='LV'+L+' '+ltitle();$('#xb').style.width=(P.xp-a)/(b-a)*100+'%';$('#rk').textContent=rank();$('#snd').textContent=mute?'✕':'♪'}
+function beep(f=520,d=.04){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(_e){}}
 $('#snd').onclick=()=>{mute=!mute;ls.set('mlab_mute',mute);hud()};
 
 function ctl(){let h='';
@@ -133,29 +136,31 @@ function loop(t){if(!S.run)return;const e=Math.max(0,(t-S.t0)/1000),dt=Math.max(
 if(S.mode=='bot'){S.acc+=BOTS[S.bi].c*dt*(.5+Math.random());S.opp+=S.acc|0;S.acc%=1}
 if(S.mode=='net'&&conn&&conn.open&&t-S.ls>100){S.ls=t;conn.send({t:'n',n:S.n})}
 paint(e);if(e>=S.dur)return finish();S.raf=requestAnimationFrame(loop)}
-const sdv=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return[m,Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)]};
-function cheat(){if(S.bad)return'偵測到腳本模擬點擊';const t=S.ts;
+const ET=e=>e.timeStamp>0&&e.timeStamp<1e11?e.timeStamp:performance.now();// 事件本身的時間（不受網頁忙碌影響）
+const sdv=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return[m,Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length)]};
+function cheat(){S.dbg='';if(S.bad)return'偵測到腳本模擬點擊';const t=S.ts,dbg=[];let why='';
 if(t.length>=25&&!t.every(x=>x%10==0)){const d=t.slice(1).map((x,i)=>x-t[i]),[m,sd]=sdv(d),med=[...d].sort((a,b)=>a-b)[d.length>>1],tol=Math.max(4,med*.05),cv=sd/m,
 near=d.filter(x=>Math.abs(x-med)<=tol).length/d.length,bins={};d.forEach(x=>{const k=Math.round(x/2);bins[k]=(bins[k]||0)+1});
 const top=Object.values(bins).sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/d.length,still=new Set(S.px).size==1;
-if(cv<.05||near>=.8||top>=.85)return'點擊間隔過於規律（疑似連點器）';
-if(cv<.1&&still)return'點擊節奏與位置都過於固定（疑似連點器）'}
-const h=S.hd;if(h.length>=25&&!h.every(x=>x%10==0)){const[m,sd]=sdv(h);if(sd<2.5||m<4)return'按壓時間過於固定（疑似連點器）'}
-return''}
+dbg.push('間隔σ '+sd.toFixed(1)+'ms · CV '+cv.toFixed(2));
+if(cv<.05||((near>=.8||top>=.85)&&sd<10))why='點擊間隔過於規律（疑似連點器）';
+else if(cv<.1&&still)why='點擊節奏與位置都過於固定（疑似連點器）'}
+const h=S.hd;if(h.length>=25&&!h.every(x=>x%10==0)){const[m,sd]=sdv(h);dbg.push('按壓σ '+sd.toFixed(1)+'ms 平均 '+m.toFixed(0)+'ms');if(!why&&(sd<2.5||m<4))why='按壓時間過於固定（疑似連點器）'}
+S.dbg=dbg.join(' · ');return why}
 function finish(){S.run=0;S.fin=1;const tc=S.pt.touch||0,tt=S.ts.length;S.dev=tt?(tc>tt/2?'touch':'pc'):curDev();const why=cheat();if(why){S.why=why;S.n=0}paint(S.dur);$('#pad').classList.remove('live');
-if(S.mode=='net'){try{conn&&conn.send({t:'done',n:S.n,dv:S.dev})}catch{}if(!S.oppDone){$('#pt').textContent='WAIT...';setTimeout(result,2500);return}}
+if(S.mode=='net'){try{conn&&conn.send({t:'done',n:S.n,dv:S.dev})}catch(_e){}if(!S.oppDone){$('#pt').textContent='WAIT...';setTimeout(result,2500);return}}
 result()}
 $('#go').onclick=async()=>{if(S.wait)return;if(S.mode=='net'){if(!conn||!conn.open)return setNst('尚未連線，請先建立或加入房間');if(!S.host)return setNst('請等房主按 START');
 S.wait=1;try{S.kt=await Promise.race([fetchK(S.dur),new Promise(f=>setTimeout(()=>f(K0),1500))])}finally{S.wait=0}
 if(!conn||!conn.open)return setNst('連線中斷，請重新建立房間');conn.send({t:'go',dur:S.dur,k:S.kt})}begin()};
-$('#pad').addEventListener('pointerdown',e=>{if(!S.run||e.button||performance.now()-S.t0>S.dur*1000)return;e.preventDefault();if(!e.isTrusted){S.bad=1;return}const now=performance.now();S.ts.push(now);S.dn[e.pointerId]=now;S.pt[e.pointerType]=(S.pt[e.pointerType]||0)+1;S.px.push(e.clientX+','+e.clientY);S.n++;beep(400+S.n%16*30);
+$('#pad').addEventListener('pointerdown',e=>{if(!S.run||e.button||ET(e)-S.t0>S.dur*1000)return;e.preventDefault();if(!e.isTrusted){S.bad=1;return}const now=ET(e);S.ts.push(now);S.dn[e.pointerId]=now;S.pt[e.pointerType]=(S.pt[e.pointerType]||0)+1;S.px.push(e.clientX+','+e.clientY);S.n++;beep(400+S.n%16*30);
 const f=document.createElement('span'),r=e.currentTarget.getBoundingClientRect();f.className='f';f.textContent='+1';f.style.left=e.clientX-r.left-8+'px';f.style.top=e.clientY-r.top-8+'px';e.currentTarget.append(f);setTimeout(()=>f.remove(),500)});
 $('#pad').oncontextmenu=e=>e.preventDefault();
-addEventListener('pointerup',e=>{const d=S.dn&&S.dn[e.pointerId];if(d!=null&&S.run)S.hd.push(performance.now()-d);if(S.dn)delete S.dn[e.pointerId]});
+addEventListener('pointerup',e=>{const d=S.dn&&S.dn[e.pointerId];if(d!=null&&S.run)S.hd.push(ET(e)-d);if(S.dn)delete S.dn[e.pointerId]});
 
 function showMd(f){$('#md').classList.add('on');beep(f,.3);let c=5;const x=$('#mx');x.disabled=true;clearInterval(S.mi);const tk=()=>{if(c>0){x.textContent='OK ('+c+')';c--}else{clearInterval(S.mi);x.disabled=false;x.textContent='OK'}};tk();S.mi=setInterval(tk,1000)}
 function result(){if(S.shown)return;S.shown=1;
-if(S.why){$('#mr').textContent='成績無效';$('#mr').style.color='var(--p)';$('#mt').innerHTML=S.why+'<br>本場不計入紀錄與經驗值';return showMd(150)}const cps=S.n/S.dur,vs=S.mode!='solo',am=cps*(S.mode=='net'?kf(S.dev):1),ao=S.opp/S.dur*(S.mode=='net'?kf(S.odv):1),r=!vs?'':am>ao+1e-9?'WIN':am<ao-1e-9?'LOSE':'DRAW',o=lv(),rk0=rank(),gain=S.n+(r=='WIN'?50:0);
+if(S.why){$('#mr').textContent='成績無效';$('#mr').style.color='var(--p)';$('#mt').innerHTML=S.why+'<br>本場不計入紀錄與經驗值'+(S.dbg?'<br><small>'+S.dbg+' · 共 '+S.ts.length+' 下 · '+(S.dev=='touch'?'觸控':'滑鼠')+'</small>':'');return showMd(150)}const cps=S.n/S.dur,vs=S.mode!='solo',am=cps*(S.mode=='net'?kf(S.dev):1),ao=S.opp/S.dur*(S.mode=='net'?kf(S.odv):1),r=!vs?'':am>ao+1e-9?'WIN':am<ao-1e-9?'LOSE':'DRAW',o=lv(),rk0=rank(),gain=S.n+(r=='WIN'?50:0);
 P.xp+=gain;if(r=='WIN')P.w++;if(r=='LOSE')P.l++;const bk=S.dev+S.dur,nb=cps>(P.best[bk]||0);if(nb)P.best[bk]=cps;
 P.rec.unshift({m:S.mode=='solo'?'SOLO '+S.dur+'S':S.mode=='bot'?'BOT '+BOTS[S.bi].n:'ONLINE',r,v:S.dev,c:cps,d:new Date().toLocaleDateString('zh-TW')});P.rec=P.rec.slice(0,30);
 const got=[],un=k=>{if(!P.ach[k]){P.ach[k]=1;got.push(ACH[k][0])}};
@@ -184,11 +189,4 @@ peer.on('open',()=>{if(S.host)setNst('房號 '+code+'，等待朋友加入…');
 peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;link()});
 peer.on('error',e=>setNst(e.type=='unavailable-id'?'房號重複，請再按一次建立':e.type=='peer-unavailable'?'找不到這個房間':'連線失敗：'+e.type))}
 function link(){conn.on('open',()=>setNst(S.host?'朋友已加入！選好時間後按 START 開戰':'已連線！比賽時間由房主決定，等房主按 START'));
-conn.on('data',d=>{if(d.t=='go'&&!S.host){$('#md').classList.remove('on');if(S.mode!='net')mode('net');S.dur=[5,10,30,60].includes(d.dur)?d.dur:10;S.kt=+d.k||K0;begin()}if(d.t=='n')S.opp=d.n;if(d.t=='done'){S.opp=d.n;S.odv=d.dv||'';S.oppDone=1;if(S.fin)result()}});
-conn.on('close',()=>{conn=null;setNst('對方已離線')})}
-
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function put(k){const m=/^(pc|touch)(\d+)$/.exec(k);if(!FB||!m||!P.best[k])return;
-try{const x=await fetch(`${FB}/board/${m[1]}/${m[2]}/${P.uid}.json`,{method:'PUT',body:JSON.stringify({name:(P.name||'PLAYER').slice(0,12),cps:+P.best[k].toFixed(2),t:{'.sv':'timestamp'}})});
-if(x.ok){P.sub[k]=P.best[k];ls.set('mlab3',P);S.up='✔ 已同步到世界排名'}else S.up='✖ 上傳失敗（'+x.status+'）'+(x.status==401||x.status==403?'：Firebase 規則沒有更新或拒絕寫入':'')}
-catch{S
+conn.on('data',d=>{if(d.t=='go'&&!S.host){$('#md').classList.remove('on');if(S.mode
