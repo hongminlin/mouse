@@ -78,7 +78,7 @@ footer{text-align:center;color:#8878b0;font-size:9px;margin:26px 0 10px;line-hei
 <button class="btn" id="go">START</button>
 </section>
 <section id="recp" style="display:none"></section>
-<footer>MOUSE LAB ARCADE V3.4<br>真人對戰為 P2P 連線，無需伺服器<br>個人紀錄存在本機瀏覽器</footer>
+<footer>MOUSE LAB ARCADE V3.5<br>真人對戰為 P2P 連線，無需伺服器<br>個人紀錄存在本機瀏覽器</footer>
 </main>
 <div id="md"><div class="box"><h2 id="mr"></h2><p id="mt"></p><button class="btn" id="mx">OK</button></div></div>
 <script>
@@ -112,8 +112,8 @@ const ACH={first:['初次登場','完成 1 場'],c8:['神速手','CPS 達 8'],c1
 function spr(cv,rows,sw){cv.width=8;cv.height=8;const x=cv.getContext('2d');x.clearRect(0,0,8,8);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=PAL[(sw&&sw[ch])||ch];if(c){x.fillStyle=c;x.fillRect(i,j,1,1)}}))}
 let P=Object.assign({xp:0,rec:[],best:{},ach:{},w:0,l:0,name:'',uid:'',sub:{}},ls.get('mlab3',{}));
 if(!P.uid){P.uid='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls.set('mlab3',P)}
-for(const k of Object.keys(P.best))if(/^\d+$/.test(k)){P.best['pc'+k]=Math.max(P.best['pc'+k]||0,P.best[k]);delete P.best[k]}
-for(const k of Object.keys(P.sub))if(/^\d+$/.test(k))delete P.sub[k];
+const SEASON=2;// 新制度（分電腦／手機榜）從第 2 季開始：舊制度的最佳成績一律清掉，不會被重新上傳
+if(P.season!==SEASON){P.best={};P.sub={};P.season=SEASON;ls.set('mlab3',P)}
 const cd=()=>DEV;
 let S={mode:'solo',dur:10,bi:0,run:0,cd:0,nst:''},peer,conn,ac,mute=ls.get('mlab_mute',false);
 const lv=()=>Math.floor(Math.sqrt(P.xp/40))+1,ltitle=()=>LT.filter(x=>lv()>=x[0]).pop()[1];
@@ -190,7 +190,7 @@ function recs(){$('#recp').innerHTML=`<div class="g"><div class="st">等級<br><
 <h3>最近紀錄</h3>${P.rec.slice(0,10).map(r=>`<div class="row"><span>${r.m} ${r.r} ${r.v=='touch'?'[觸控]':r.v=='pc'?'[滑鼠]':''}</span><b>${r.c.toFixed(2)}</b><small>${r.d}</small></div>`).join('')||'<p style="font-size:10px">還沒有紀錄，先去打一場吧！</p>'}
 <button class="btn" id="clr" style="background:var(--p)">清除全部紀錄</button>`}
 $('#recp').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-if(b.id=='clr'&&confirm('確定清除所有紀錄？')){P={xp:0,rec:[],best:{},ach:{},w:0,l:0,name:P.name,uid:P.uid,sub:P.sub};ls.set('mlab3',P);hud();recs()}
+if(b.id=='clr'&&confirm('確定清除所有紀錄？')){P={xp:0,rec:[],best:{},ach:{},w:0,l:0,name:P.name,uid:P.uid,sub:P.sub,season:SEASON};ls.set('mlab3',P);hud();recs()}
 if(b.dataset.wd){S.wd=+b.dataset.wd;wr()}
 if(b.dataset.wv){S.wv=b.dataset.wv;wr()}
 if(b.id=='nsv'){P.name=$('#nm').value.replace(/[<>&"']/g,'').trim().slice(0,12);ls.set('mlab3',P);for(const k in P.best)put(k);b.textContent='OK';setTimeout(()=>{b.textContent='儲存';load(S.wv||cd(),S.wd||10)},1200)}};
@@ -211,8 +211,7 @@ async function put(k){const m=/^(pc|touch)(\d+)$/.exec(k);if(!FB||!m||!P.best[k]
 try{const x=await fetch(`${FB}/board/${m[1]}/${m[2]}/${P.uid}.json`,{method:'PUT',body:JSON.stringify({name:(P.name||'PLAYER').slice(0,12),cps:+P.best[k].toFixed(2),t:{'.sv':'timestamp'}})});
 if(x.ok){P.sub[k]=P.best[k];ls.set('mlab3',P);S.up='✔ 已同步到世界排名'}else S.up='✖ 上傳失敗（'+x.status+'）'+(x.status==401||x.status==403?'：Firebase 規則沒有更新或拒絕寫入':'')}
 catch(_e){S.up='✖ 無法連線到資料庫'}const u=$('#ups');if(u)u.textContent=S.up}
-async function board(v,d){const f=async p=>{const x=await fetch(`${FB}/${p}/${d}.json?orderBy=${encodeURIComponent('"cps"')}&limitToLast=20`);if(!x.ok)throw 0;return(await x.json())||{}};
-const o=await f('board/'+v);if(v=='pc'){try{const l=await f('scores');for(const[k,e]of Object.entries(l))if(e&&e.cps>0&&(!o[k]||e.cps>o[k].cps))o[k]=e}catch(_e){}}return o}// 舊版（分裝置之前）的成績放在 scores，併入電腦榜
+async function board(v,d){const x=await fetch(`${FB}/board/${v}/${d}.json?orderBy=${encodeURIComponent('"cps"')}&limitToLast=20`);if(!x.ok)throw 0;return(await x.json())||{}}
 const kf=(v,k)=>v=='touch'?(k!=null?k:S.kt!=null?S.kt:K0):1;
 async function fetchK(d){if(!FB)return K0;try{const g=async v=>Object.values(await board(v,d)).map(e=>+(e&&e.cps)||0).filter(n=>n>0).sort((a,b)=>a-b);
 const[p,t]=await Promise.all([g('pc'),g('touch')]);if(p.length<5||t.length<5)return K0;const m=a=>a[a.length>>1];return Math.min(1.5,Math.max(.5,+(m(p)/m(t)).toFixed(2)))}catch(_e){return K0}}
