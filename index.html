@@ -41,7 +41,8 @@ input{font:inherit;font-size:16px;width:112px;padding:8px;background:#000;color:
 #pad{margin:14px 0;min-height:230px;border:6px solid var(--c);box-shadow:6px 6px 0 #000;background:repeating-conic-gradient(#150a33 0 25%,#1f1048 0 50%) 0 0/32px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;cursor:crosshair;position:relative;overflow:hidden;padding:10px}
 #pad.live{border-color:var(--p)}
 #pad h2{font-size:24px;color:var(--y);text-shadow:3px 3px 0 #000}#pad p{font-size:10px;margin-top:12px;color:#bbb}
-.f{position:absolute;color:var(--g);font-size:14px;pointer-events:none;animation:up .5s steps(5) forwards}
+.f{position:fixed;z-index:25;color:var(--g);font-size:14px;pointer-events:none;animation:up .5s steps(5) forwards}
+body.run{touch-action:none;user-select:none;-webkit-user-select:none}
 @keyframes up{to{transform:translateY(-50px);opacity:0}}
 .hud{display:flex;justify-content:space-between;font-size:11px}.hud b{color:var(--y);font-size:18px}
 #md{position:fixed;top:0;left:0;right:0;bottom:0;background:#000c;display:none;place-items:center;z-index:30}#md.on{display:grid}
@@ -78,7 +79,7 @@ footer{text-align:center;color:#8878b0;font-size:9px;margin:26px 0 10px;line-hei
 <button class="btn" id="go">START</button>
 </section>
 <section id="recp" style="display:none"></section>
-<footer>MOUSE LAB ARCADE V3.5<br>真人對戰為 P2P 連線，無需伺服器<br>個人紀錄存在本機瀏覽器</footer>
+<footer>MOUSE LAB ARCADE V3.6<br>真人對戰為 P2P 連線，無需伺服器<br>個人紀錄存在本機瀏覽器</footer>
 </main>
 <div id="md"><div class="box"><h2 id="mr"></h2><p id="mt"></p><button class="btn" id="mx">OK</button></div></div>
 <script>
@@ -120,7 +121,7 @@ const lv=()=>Math.floor(Math.sqrt(P.xp/40))+1,ltitle=()=>LT.filter(x=>lv()>=x[0]
 const rank=()=>{const b=Math.max(0,...Object.entries(P.best).map(([k,v])=>k.startsWith('touch')?v*K0:v));return RANKS.filter(r=>b>=r[0]).pop()[1]};
 function hud(){const L=lv(),a=40*(L-1)*(L-1),b=40*L*L;$('#lv').textContent='LV'+L+' '+ltitle();$('#xb').style.width=(P.xp-a)/(b-a)*100+'%';$('#rk').textContent=rank();$('#snd').textContent=mute?'✕':'♪'}
 function beep(f=520,d=.04){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(_e){}}
-$('#snd').onclick=()=>{mute=!mute;ls.set('mlab_mute',mute);hud()};
+$('#snd').onclick=()=>{if(S.run||S.cd)return;mute=!mute;ls.set('mlab_mute',mute);hud()};
 
 function ctl(){let h='';
 if(S.mode=='solo')h=[5,10,30,60].map(d=>`<button class="chip ${S.dur==d?'on':''}" data-d="${d}">${d} 秒</button>`).join('');
@@ -136,15 +137,15 @@ ctl();reset()};
 
 function mode(m){if(S.run||S.cd)return;S.mode=m;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));const r=m=='rec'||m=='wr';$('#arena').style.display=r?'none':'block';$('#ctl').style.display=r?'none':'flex';$('#recp').style.display=r?'block':'none';if(m=='bot'){S.dur=10;wrBoss()}if(m=='net')loadPeer().catch(()=>{});ctl();reset();if(m=='rec')recs();if(m=='wr')wr()}
 $$('nav button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
-function reset(){cancelAnimationFrame(S.raf);S.n=S.opp=0;S.run=S.cd=0;$('#pad').classList.remove('live');$('#pt').textContent='READY?';
-$('#ph').textContent=S.mode=='net'?'房主按 START，雙方同時開始':'按 START，倒數後狂點這裡！';
+function reset(){cancelAnimationFrame(S.raf);document.body.classList.remove('run');S.n=S.opp=0;S.run=S.cd=0;$('#pad').classList.remove('live');$('#pt').textContent='READY?';
+$('#ph').textContent=S.mode=='net'?'房主按 START，雙方同時開始':'按 START，倒數後在畫面任何地方狂點！';
 $('#lopp').style.display=S.mode=='solo'?'none':'flex';
 const o=S.mode=='bot'?BOTS[S.bi]:null;spr($('#copp'),o?o.s:PL,o?null:{w:'y'});$('#oname').textContent=o?o.n:'FRIEND';paint(0)}
 function paint(e){const el=Math.min(e,S.dur),m=S.dur*9;$('#tm').textContent=(S.dur-el).toFixed(1);$('#cps').textContent=(S.n/Math.max(el,.5)).toFixed(2);
 $('#nme').textContent=S.n;$('#nopp').textContent=S.opp;$('#bme').style.width=Math.min(100,S.n/m*100)+'%';$('#bopp').style.width=Math.min(100,S.opp/m*100)+'%'}
 
 function begin(){if(S.run||S.cd)return;S.n=S.opp=0;S.oppDone=S.fin=S.shown=0;S.why=S.bad=0;S.ts=[];S.hd=[];S.dn={};S.px=[];S.odv='';S.cd=1;paint(0);let c=3;
-const tick=()=>{if(c>0){$('#pt').textContent=c;$('#ph').textContent='';beep(300+c*100,.1);c--;setTimeout(tick,800)}else{S.cd=0;S.run=1;S.acc=0;S.ls=0;S.t0=S.l=performance.now();$('#pt').textContent='CLICK!!';$('#pad').classList.add('live');S.raf=requestAnimationFrame(loop)}};tick()}
+const tick=()=>{if(c>0){$('#pt').textContent=c;$('#ph').textContent='';beep(300+c*100,.1);c--;setTimeout(tick,800)}else{S.cd=0;S.run=1;document.body.classList.add('run');S.acc=0;S.ls=0;S.t0=S.l=performance.now();$('#pt').textContent='CLICK!!';$('#pad').classList.add('live');S.raf=requestAnimationFrame(loop)}};tick()}
 function loop(t){if(!S.run)return;const e=Math.max(0,(t-S.t0)/1000),dt=Math.max(0,(t-S.l)/1000);S.l=t;
 if(S.mode=='bot'){S.acc+=BOTS[S.bi].c*dt*(.5+Math.random());S.opp+=S.acc|0;S.acc%=1}
 if(S.mode=='net'&&conn&&conn.open&&t-S.ls>100){S.ls=t;conn.send({t:'n',n:S.n})}
@@ -154,21 +155,20 @@ const sdv=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return[m,Math.sqrt(a.reduce(
 function cheat(){S.dbg='';if(S.bad)return'偵測到腳本模擬點擊';const t=S.ts,dbg=[];let why='';
 if(t.length>=25&&!t.every(x=>x%10==0)){const d=t.slice(1).map((x,i)=>x-t[i]),[m,sd]=sdv(d),med=[...d].sort((a,b)=>a-b)[d.length>>1],tol=Math.max(4,med*.05),cv=sd/m,
 near=d.filter(x=>Math.abs(x-med)<=tol).length/d.length,bins={};d.forEach(x=>{const k=Math.round(x/2);bins[k]=(bins[k]||0)+1});
-const top=Object.values(bins).sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/d.length,still=new Set(S.px).size==1;
+const top=Object.values(bins).sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/d.length;
 dbg.push('間隔σ '+sd.toFixed(1)+'ms · CV '+cv.toFixed(2));
-if(cv<.05||((near>=.8||top>=.85)&&sd<10))why='點擊間隔過於規律（疑似連點器）';
-else if(cv<.1&&still)why='點擊節奏與位置都過於固定（疑似連點器）'}
+if(cv<.05||((near>=.8||top>=.85)&&sd<10))why='點擊間隔過於規律（疑似連點器）';}
 const h=S.hd;if(h.length>=25&&!h.every(x=>x%10==0)){const[m,sd]=sdv(h);dbg.push('按壓σ '+sd.toFixed(1)+'ms 平均 '+m.toFixed(0)+'ms');if(!why&&(sd<2.5||m<4))why='按壓時間過於固定（疑似連點器）'}
 S.dbg=dbg.join(' · ');return why}
-function finish(){S.run=0;S.fin=1;S.dev=DEV;const why=cheat();if(why){S.why=why;S.n=0}paint(S.dur);$('#pad').classList.remove('live');
+function finish(){S.run=0;document.body.classList.remove('run');S.fin=1;S.dev=DEV;const why=cheat();if(why){S.why=why;S.n=0}paint(S.dur);$('#pad').classList.remove('live');
 if(S.mode=='net'){try{conn&&conn.send({t:'done',n:S.n,dv:S.dev})}catch(_e){}if(!S.oppDone){$('#pt').textContent='WAIT...';setTimeout(result,2500);return}}
 result()}
 $('#go').onclick=async()=>{if(S.wait)return;if(S.mode=='net'){if(!conn||!conn.open)return setNst('尚未連線，請先建立或加入房間');if(!S.host)return setNst('請等房主按 START');
 S.wait=1;try{S.kt=await Promise.race([fetchK(S.dur),new Promise(f=>setTimeout(()=>f(K0),1500))])}finally{S.wait=0}
 if(!conn||!conn.open)return setNst('連線中斷，請重新建立房間');conn.send({t:'go',dur:S.dur,k:S.kt})}begin()};
-$('#pad').addEventListener('pointerdown',e=>{if(!S.run||e.button||ET(e)-S.t0>S.dur*1000)return;e.preventDefault();if(!e.isTrusted){S.bad=1;return}const now=ET(e);S.ts.push(now);S.dn[e.pointerId]=now;S.px.push(e.clientX+','+e.clientY);S.n++;beep(400+S.n%16*30);
-const f=document.createElement('span'),r=e.currentTarget.getBoundingClientRect();f.className='f';f.textContent='+1';f.style.left=e.clientX-r.left-8+'px';f.style.top=e.clientY-r.top-8+'px';e.currentTarget.append(f);setTimeout(()=>f.remove(),500)});
-$('#pad').oncontextmenu=e=>e.preventDefault();
+document.addEventListener('pointerdown',e=>{if(!S.run||e.button||ET(e)-S.t0>S.dur*1000)return;e.preventDefault();if(!e.isTrusted){S.bad=1;return}const now=ET(e);S.ts.push(now);S.dn[e.pointerId]=now;S.n++;beep(400+S.n%16*30);
+const f=document.createElement('span');f.className='f';f.textContent='+1';f.style.left=e.clientX-8+'px';f.style.top=e.clientY-8+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),500)});// 比賽中，畫面任何地方的點擊都算
+document.addEventListener('contextmenu',e=>{if(S.run||S.cd)e.preventDefault()});
 addEventListener('pointerup',e=>{const d=S.dn&&S.dn[e.pointerId];if(d!=null&&S.run)S.hd.push(ET(e)-d);if(S.dn)delete S.dn[e.pointerId]});
 
 function showMd(f){$('#md').classList.add('on');beep(f,.3);let c=5;const x=$('#mx');x.disabled=true;clearInterval(S.mi);const tk=()=>{if(c>0){x.textContent='OK ('+c+')';c--}else{clearInterval(S.mi);x.disabled=false;x.textContent='OK'}};tk();S.mi=setInterval(tk,1000)}
@@ -193,7 +193,7 @@ $('#recp').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 if(b.id=='clr'&&confirm('確定清除所有紀錄？')){P={xp:0,rec:[],best:{},ach:{},w:0,l:0,name:P.name,uid:P.uid,sub:P.sub,season:SEASON};ls.set('mlab3',P);hud();recs()}
 if(b.dataset.wd){S.wd=+b.dataset.wd;wr()}
 if(b.dataset.wv){S.wv=b.dataset.wv;wr()}
-if(b.id=='nsv'){P.name=$('#nm').value.replace(/[<>&"']/g,'').trim().slice(0,12);ls.set('mlab3',P);for(const k in P.best)put(k);b.textContent='OK';setTimeout(()=>{b.textContent='儲存';load(S.wv||cd(),S.wd||10)},1200)}};
+if(b.id=='nsv'){P.name=$('#nm').value.replace(/[<>&"']/g,'').trim().slice(0,12);ls.set('mlab3',P);[5,10,30,60].forEach(d=>put(DEV+d));b.textContent='OK';setTimeout(()=>{b.textContent='儲存';load(S.wv||cd(),S.wd||10)},1200)}};
 
 let peerP;function loadPeer(){if(window.Peer)return Promise.resolve();return peerP||(peerP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>window.Peer?ok():(peerP=null,no());s.onerror=()=>{peerP=null;no()};setTimeout(()=>{if(!window.Peer){peerP=null;no()}},8000);document.head.appendChild(s)}))}
 async function net(role,code){setNst('連線元件載入中…');try{await loadPeer()}catch(_e){return setNst('連線元件載入失敗，請檢查網路，或改用 Chrome 開啟')}
@@ -207,9 +207,12 @@ conn.on('data',d=>{if(d.t=='go'&&!S.host){$('#md').classList.remove('on');if(S.m
 conn.on('close',()=>{conn=null;setNst('對方已離線')})}
 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function put(k){const m=/^(pc|touch)(\d+)$/.exec(k);if(!FB||!m||!P.best[k])return;
-try{const x=await fetch(`${FB}/board/${m[1]}/${m[2]}/${P.uid}.json`,{method:'PUT',body:JSON.stringify({name:(P.name||'PLAYER').slice(0,12),cps:+P.best[k].toFixed(2),t:{'.sv':'timestamp'}})});
-if(x.ok){P.sub[k]=P.best[k];ls.set('mlab3',P);S.up='✔ 已同步到世界排名'}else S.up='✖ 上傳失敗（'+x.status+'）'+(x.status==401||x.status==403?'：Firebase 規則沒有更新或拒絕寫入':'')}
+async function put(k){const m=/^(pc|touch)(\d+)$/.exec(k);if(!FB||!m)return;
+try{const base=`${FB}/board/${m[1]}/${m[2]}/${P.uid}`;let sv=0;
+try{const g=await fetch(base+'/cps.json');if(g.ok)sv=+(await g.json())||0}catch(_e){}// 先看雲端目前的成績
+const c=Math.max(P.best[k]||0,sv);if(!c)return;if(sv>(P.best[k]||0))P.best[k]=sv;// 雲端比較高就以雲端為準（規則不允許把成績改低）
+const x=await fetch(base+'.json',{method:'PUT',body:JSON.stringify({name:(P.name||'PLAYER').slice(0,12),cps:+c.toFixed(2),t:{'.sv':'timestamp'}})});
+if(x.ok){P.sub[k]=c;ls.set('mlab3',P);S.up='✔ 已同步到世界排名'}else S.up='✖ 上傳失敗（'+x.status+'）'+(x.status==401||x.status==403?'：Firebase 規則沒有更新或拒絕寫入':'')}
 catch(_e){S.up='✖ 無法連線到資料庫'}const u=$('#ups');if(u)u.textContent=S.up}
 async function board(v,d){const x=await fetch(`${FB}/board/${v}/${d}.json?orderBy=${encodeURIComponent('"cps"')}&limitToLast=20`);if(!x.ok)throw 0;return(await x.json())||{}}
 const kf=(v,k)=>v=='touch'?(k!=null?k:S.kt!=null?S.kt:K0):1;
